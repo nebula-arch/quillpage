@@ -1,0 +1,563 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --qp-bg: #f4f2ed;
+  --qp-canvas: #efece6;
+  --qp-surface: #ffffff;
+  --qp-sidebar: #f7f6f3;
+  --qp-sidebar-hover: #ebe8e1;
+  --qp-sidebar-active: #e6e2d8;
+  --qp-paper: #ffffff;
+  --qp-paper-shadow: 0 2px 12px rgba(28, 25, 23, 0.06), 0 1px 3px rgba(28, 25, 23, 0.04);
+  --qp-text: #1c1917;
+  --qp-text-secondary: #57534e;
+  --qp-text-muted: #8a837a;
+  --qp-border: #e2ddd4;
+  --qp-accent: #1e3a5f;
+  --qp-accent-hover: #152b47;
+  --qp-accent-text: #ffffff;
+  --qp-badge-bg: #e7e3da;
+  --qp-badge-text: #57534e;
+  --qp-selection: rgba(30, 58, 95, 0.16);
+  --qp-page-line: #d6d0c4;
+}
+
+[data-theme="sepia"] {
+  --qp-bg: #e9dfd0;
+  --qp-canvas: #e5dac9;
+  --qp-surface: #f4ecdf;
+  --qp-sidebar: #ede4d5;
+  --qp-sidebar-hover: #e2d7c4;
+  --qp-sidebar-active: #d9cbb3;
+  --qp-paper: #faf3e6;
+  --qp-paper-shadow: 0 2px 14px rgba(68, 50, 32, 0.08), 0 1px 3px rgba(68, 50, 32, 0.05);
+  --qp-text: #3a2b1d;
+  --qp-text-secondary: #68523d;
+  --qp-text-muted: #8c735a;
+  --qp-border: #d5c7b2;
+  --qp-accent: #7c4a1d;
+  --qp-accent-hover: #633915;
+  --qp-accent-text: #fffaf2;
+  --qp-badge-bg: #e4d7c3;
+  --qp-badge-text: #68523d;
+  --qp-selection: rgba(124, 74, 29, 0.18);
+  --qp-page-line: #cbbba2;
+}
+
+[data-theme="dark"] {
+  --qp-bg: #131316;
+  --qp-canvas: #18181b;
+  --qp-surface: #1f1f24;
+  --qp-sidebar: #16161a;
+  --qp-sidebar-hover: #232329;
+  --qp-sidebar-active: #2c2c34;
+  --qp-paper: #1f1f24;
+  --qp-paper-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --qp-text: #ece7df;
+  --qp-text-secondary: #a8a29e;
+  --qp-text-muted: #78716c;
+  --qp-border: #2e2e36;
+  --qp-accent: #d99b43;
+  --qp-accent-hover: #c58832;
+  --qp-accent-text: #18181b;
+  --qp-badge-bg: #27272e;
+  --qp-badge-text: #a8a29e;
+  --qp-selection: rgba(217, 155, 67, 0.25);
+  --qp-page-line: #32323b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--qp-bg);
+  color: var(--qp-text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Mobile reading & touch polish */
+@media (max-width: 767px) {
+  .qp-editor-prose {
+    min-height: 60dvh;
+  }
+  .qp-paper-card {
+    border-left: none;
+    border-right: none;
+    border-radius: 0 !important;
+    box-shadow: none;
+  }
+  .qp-paper-stack::before {
+    display: none;
+  }
+  .qp-page-break-badge {
+    font-size: 10.5px;
+    padding: 3px 10px;
+  }
+  .qp-page-break-gap {
+    padding: 0 12px;
+  }
+  /* Prevent mobile Safari zoom-on-focus on inputs */
+  input[type="text"],
+  input[type="number"],
+  input:not([type]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Hide scrollbar utility for sleek horizontal toolbars */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--qp-text-muted) 35%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--qp-text-muted) 55%, transparent);
+}
+
+/* ProseMirror / Tiptap Editor Styling */
+.qp-editor-prose {
+  outline: none;
+  min-height: 520px;
+  color: var(--qp-text);
+  caret-color: var(--qp-accent);
+  overflow-wrap: break-word;
+}
+
+.qp-editor-prose ::selection {
+  background: var(--qp-selection);
+}
+
+.qp-editor-prose p {
+  margin: 0 0 0.85em 0;
+  text-wrap: pretty;
+}
+
+/* Classic trade paperback rhythm when First-Line Indent is ON:
+   tight stacked paragraphs, justified lines with subtle hyphenation, flush-left after breaks/headings/quotes */
+.qp-indent .qp-editor-prose p {
+  text-indent: 1.5em;
+  margin-bottom: 0.14em;
+}
+
+@media (min-width: 768px) {
+  .qp-indent .qp-editor-prose p {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+  .qp-indent .qp-editor-prose blockquote p {
+    text-align: left;
+    hyphens: none;
+  }
+}
+
+.qp-indent .qp-editor-prose p:first-of-type,
+.qp-indent .qp-editor-prose h1 + p,
+.qp-indent .qp-editor-prose h2 + p,
+.qp-indent .qp-editor-prose h3 + p,
+.qp-indent .qp-editor-prose h1 + .qp-page-break-spacer + p,
+.qp-indent .qp-editor-prose h2 + .qp-page-break-spacer + p,
+.qp-indent .qp-editor-prose h3 + .qp-page-break-spacer + p,
+.qp-indent .qp-editor-prose blockquote + p,
+.qp-indent .qp-editor-prose blockquote + .qp-page-break-spacer + p,
+.qp-indent .qp-editor-prose ul + p,
+.qp-indent .qp-editor-prose ol + p,
+.qp-indent .qp-editor-prose .qp-scene-break + p,
+.qp-indent .qp-editor-prose .qp-manual-page-break + p {
+  text-indent: 0;
+}
+
+.qp-indent .qp-editor-prose blockquote p {
+  text-indent: 0;
+  margin-bottom: 0.3em;
+}
+
+.qp-indent .qp-editor-prose li p {
+  text-indent: 0;
+  margin-bottom: 0.25em;
+}
+
+/* Subtle single-line enlarged opening letter (no multi-line float drop cap) */
+.qp-drop-cap .qp-editor-prose > p:first-of-type {
+  text-indent: 0;
+}
+.qp-drop-cap .qp-editor-prose > p:first-of-type::first-letter {
+  font-size: 1.42em;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--qp-text);
+  margin-right: 0.02em;
+}
+
+.qp-editor-prose h1 {
+  font-size: 1.85em;
+  line-height: 1.2;
+  font-weight: 500;
+  margin: 0.9em 0 0.45em;
+  letter-spacing: -0.01em;
+}
+
+.qp-editor-prose h2 {
+  font-size: 1.32em;
+  line-height: 1.28;
+  font-weight: 500;
+  margin: 1.35em 0 0.45em;
+  letter-spacing: 0.005em;
+}
+
+.qp-editor-prose h3 {
+  font-size: 1.12em;
+  line-height: 1.35;
+  font-weight: 600;
+  margin: 1.1em 0 0.35em;
+}
+
+.qp-editor-prose blockquote {
+  border-left: none;
+  padding: 0;
+  margin: 1.4em 2em;
+  color: var(--qp-text-secondary);
+  font-style: italic;
+}
+
+.qp-editor-prose ul {
+  list-style-type: disc;
+  padding-left: 1.6em;
+  margin: 0.5em 0 0.9em;
+}
+
+.qp-editor-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.6em;
+  margin: 0.5em 0 0.9em;
+}
+
+.qp-editor-prose li {
+  margin-bottom: 0.25em;
+}
+
+.qp-editor-prose a {
+  color: var(--qp-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.qp-editor-prose hr {
+  border: none;
+  border-top: 1px solid var(--qp-border);
+  margin: 1.6em 0;
+}
+
+.qp-editor-prose code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.86em;
+  background: var(--qp-badge-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.qp-editor-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--qp-text-muted);
+  pointer-events: none;
+  height: 0;
+  font-style: italic;
+}
+
+/* Scene break node */
+.qp-scene-break {
+  text-align: center;
+  padding: 1.35em 0;
+  user-select: none;
+  cursor: pointer;
+}
+.qp-scene-break-glyph {
+  font-size: 0.8em;
+  letter-spacing: 0.35em;
+  color: var(--qp-text-muted);
+}
+.qp-scene-break.ProseMirror-selectednode {
+  background: var(--qp-selection);
+  border-radius: 6px;
+}
+
+/* Manual page break node (hidden bar when AutoPagination spacer is rendered right before it, still selectable!) */
+.qp-manual-page-break {
+  height: 18px;
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  cursor: pointer;
+  position: relative;
+}
+.qp-manual-page-break-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.65;
+  transition: opacity 150ms ease;
+}
+.qp-manual-page-break:hover .qp-manual-page-break-bar,
+.qp-manual-page-break.ProseMirror-selectednode .qp-manual-page-break-bar {
+  opacity: 1;
+}
+.qp-manual-page-break-bar::before,
+.qp-manual-page-break-bar::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--qp-page-line);
+}
+.qp-manual-page-break-label {
+  font-family: "Inter", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--qp-text-muted);
+  white-space: nowrap;
+}
+.qp-manual-page-break.ProseMirror-selectednode .qp-manual-page-break-label {
+  color: var(--qp-accent);
+}
+/* When AutoPagination already renders the "Page Break • Page X" gap right above it, keep this handle sleek and label-free unless selected/hovered */
+.qp-page-break-spacer--manual + .qp-manual-page-break {
+  height: 10px;
+  margin: 0;
+}
+.qp-page-break-spacer--manual + .qp-manual-page-break .qp-manual-page-break-bar {
+  opacity: 0;
+}
+.qp-page-break-spacer--manual + .qp-manual-page-break:hover .qp-manual-page-break-bar,
+.qp-page-break-spacer--manual + .qp-manual-page-break.ProseMirror-selectednode .qp-manual-page-break-bar {
+  opacity: 0.7;
+}
+
+/* Auto & Manual Page Break Spacer (cuts cleanly through the card to form real stacked physical book pages!) */
+.qp-page-break-spacer {
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  /* Bleed horizontally past the paper's left/right padding AND 1px border */
+  margin-left: calc(var(--qp-pad-left, var(--qp-pad-x, 72px)) * -1 - 1px);
+  margin-right: calc(var(--qp-pad-right, var(--qp-pad-x, 72px)) * -1 - 1px);
+  position: relative;
+}
+.qp-page-break-fill {
+  background: var(--qp-paper);
+  border-left: 1px solid color-mix(in srgb, var(--qp-border) 80%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--qp-border) 80%, transparent);
+  border-bottom: 1px solid var(--qp-border);
+  box-shadow: 0 8px 18px -12px rgba(28, 25, 23, 0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 22px;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+  position: relative;
+}
+.qp-live-folio {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--qp-text-muted);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.qp-page-break-gap {
+  background: var(--qp-canvas);
+  /* Slightly wider horizontal bleed covers the parent card's outer shadow cleanly! */
+  margin-left: -18px;
+  margin-right: -18px;
+  padding-left: 18px;
+  padding-right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+.qp-page-break-spacer--manual .qp-page-break-gap::before,
+.qp-page-break-spacer--manual .qp-page-break-gap::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--qp-accent);
+  opacity: 0.45;
+  margin: 0 14px;
+}
+.qp-page-break-badge {
+  font-family: "Inter", sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--qp-text-muted);
+  background: var(--qp-canvas);
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.qp-page-break-spacer--manual .qp-page-break-badge {
+  color: var(--qp-accent);
+  font-weight: 600;
+}
+.qp-page-break-next-top {
+  background: var(--qp-paper);
+  border-left: 1px solid color-mix(in srgb, var(--qp-border) 80%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--qp-border) 80%, transparent);
+  border-top: 1px solid var(--qp-border);
+  box-shadow: 0 -6px 14px -12px rgba(28, 25, 23, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 24px;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+  position: relative;
+}
+.qp-live-running-header {
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--qp-text-muted);
+  opacity: 0.78;
+  line-height: 1;
+  max-width: 82%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Subtle archival margin corner guides on the live writing sheet (desktop only) */
+@media (min-width: 768px) {
+  .qp-margin-guide {
+    position: relative;
+  }
+  .qp-margin-guide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    pointer-events: none;
+    border: 1px dashed color-mix(in srgb, var(--qp-border) 45%, transparent);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .qp-paper-card:focus-within .qp-margin-guide::after {
+    opacity: 0.65;
+  }
+}
+
+/* Stacked subtle paper-sheet look on the active paper card */
+.qp-paper-card {
+  background: var(--qp-paper);
+  box-shadow: var(--qp-paper-shadow);
+  border: 1px solid color-mix(in srgb, var(--qp-border) 75%, transparent);
+}
+[data-theme="light"] .qp-paper-card {
+  background: #fcfaf5;
+}
+[data-theme="light"] .qp-page-break-fill,
+[data-theme="light"] .qp-page-break-next-top {
+  background: #fcfaf5;
+}
+@media (max-width: 767px) {
+  .qp-page-break-gap {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .qp-page-break-fill,
+  .qp-page-break-next-top {
+    border-left: none;
+    border-right: none;
+    box-shadow: none;
+  }
+  .qp-live-folio {
+    font-size: 11px;
+  }
+}
+.qp-paper-stack {
+  position: relative;
+}
+.qp-paper-stack::before {
+  content: "";
+  position: absolute;
+  inset: -6px 10px auto 10px;
+  height: 8px;
+  background: color-mix(in srgb, var(--qp-paper) 75%, var(--qp-canvas));
+  border: 1px solid color-mix(in srgb, var(--qp-border) 60%, transparent);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Open book spine gutter shadow for Print Preview Spread View */
+.qp-book-spread-left {
+  box-shadow:
+    inset -22px 0 28px -18px rgba(0, 0, 0, 0.18),
+    -4px 8px 24px rgba(0, 0, 0, 0.08);
+}
+.qp-book-spread-right {
+  box-shadow:
+    inset 22px 0 28px -18px rgba(0, 0, 0, 0.18),
+    4px 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Subtle single-line enlarged opening letter in Print Preview */
+.qp-print-drop-cap::first-letter {
+  font-size: 1.42em;
+  line-height: 1;
+  font-weight: 500;
+  margin-right: 0.02em;
+}
+
+/* Warm archival cream book paper inside Print Preview spread */
+.qp-book-paper {
+  background: #fcfaf5;
+  color: #1f1b16;
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.012) 0%,
+    rgba(255, 255, 255, 0) 8%,
+    rgba(255, 255, 255, 0) 92%,
+    rgba(0, 0, 0, 0.018) 100%
+  );
+}
