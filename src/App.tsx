@@ -16,6 +16,7 @@ import type {
 import { countTextMetrics, estimatePagesFromWords, todayKey } from './utils/wordCount';
 import { importBookBackupJson } from './utils/export/backup';
 import { TopToolbar } from './components/TopToolbar';
+import { MobileClassicDock, MobileClassicTopBar } from './components/MobileClassicChrome';
 import { Sidebar } from './components/Sidebar';
 import { EditorCanvas } from './components/EditorCanvas';
 import { StatusBar } from './components/StatusBar';
@@ -494,27 +495,58 @@ export default function App() {
 
   return (
     <div className="h-[100dvh] w-screen flex flex-col overflow-hidden">
-      <TopToolbar
-        editor={editor}
-        bookTitle={activeBook.title}
-        settings={activeBook.settings}
-        focusMode={focusMode}
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((v) => !v)}
-        onToggleFocus={() => setFocusMode((v) => !v)}
-        onChangeTheme={(theme: ThemeMode) => void updateSettings({ theme })}
-        onOpenExport={() => setExportOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onToggleAutoBreaks={() =>
-          void updateSettings({ autoPageBreaks: !activeBook.settings.autoPageBreaks })
-        }
-        dailyWords={dailyWords}
-        chapterLabel={(() => {
-          const shown = chapters.find((c) => c.id === visibleChapterId) ?? activeChapter;
-          return shown.section === 'front' ? shown.label : `${shown.label}: ${shown.title}`;
-        })()}
-      />
+      {/* Classic Paper Minimal Top Bar (mobile only) */}
+      {!focusMode && (
+        <MobileClassicTopBar
+          chapterShortLabel={(() => {
+            const shown = chapters.find((c) => c.id === visibleChapterId) ?? activeChapter;
+            return shown.label;
+          })()}
+          chapterWords={
+            (chapters.find((c) => c.id === visibleChapterId) ?? activeChapter).wordCount
+          }
+          bookWords={stats.bookWords}
+          currentPage={stats.currentPage}
+          totalPages={stats.totalPages}
+          settings={activeBook.settings}
+          saveState={saveState}
+          onOpenSidebar={() => setSidebarOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenExport={() => setExportOpen(true)}
+          onChangeTheme={(theme: ThemeMode) => void updateSettings({ theme })}
+          onToggleAutoBreaks={() =>
+            void updateSettings({ autoPageBreaks: !activeBook.settings.autoPageBreaks })
+          }
+          onToggleFocus={() => setFocusMode((v) => !v)}
+          onZoomChange={(zoom) => void updateSettings({ zoom })}
+        />
+      )}
+
+      {/* Desktop Top Toolbar (and Focus Mode bar on all viewports) */}
+      <div className={focusMode ? 'block shrink-0' : 'hidden md:block shrink-0'}>
+        <TopToolbar
+          editor={editor}
+          bookTitle={activeBook.title}
+          settings={activeBook.settings}
+          focusMode={focusMode}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((v) => !v)}
+          onToggleFocus={() => setFocusMode((v) => !v)}
+          onChangeTheme={(theme: ThemeMode) => void updateSettings({ theme })}
+          onOpenExport={() => setExportOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onToggleAutoBreaks={() =>
+            void updateSettings({ autoPageBreaks: !activeBook.settings.autoPageBreaks })
+          }
+          dailyWords={dailyWords}
+          chapterLabel={(() => {
+            const shown = chapters.find((c) => c.id === visibleChapterId) ?? activeChapter;
+            return shown.section === 'front' ? shown.label : `${shown.label}: ${shown.title}`;
+          })()}
+        />
+      </div>
 
       <div className="flex-1 flex overflow-hidden min-h-0">
         {!focusMode && (
@@ -567,19 +599,27 @@ export default function App() {
         />
       </div>
 
-      <StatusBar
-        saveState={saveState}
-        stats={stats}
-        zoom={activeBook.settings.zoom}
-        typewriterMode={activeBook.settings.typewriterMode}
-        autoPageBreaks={activeBook.settings.autoPageBreaks}
-        dailyWords={dailyWords}
-        dailyGoal={activeBook.settings.dailyWordGoal}
-        onZoomChange={(zoom) => void updateSettings({ zoom })}
-        onToggleTypewriter={() =>
-          void updateSettings({ typewriterMode: !activeBook.settings.typewriterMode })
-        }
-      />
+      {/* Desktop Status Bar (hidden on mobile — counts live in the minimal Classic Paper top bar & folios) */}
+      <div className="hidden md:block shrink-0">
+        <StatusBar
+          saveState={saveState}
+          stats={stats}
+          zoom={activeBook.settings.zoom}
+          typewriterMode={activeBook.settings.typewriterMode}
+          autoPageBreaks={activeBook.settings.autoPageBreaks}
+          dailyWords={dailyWords}
+          dailyGoal={activeBook.settings.dailyWordGoal}
+          onZoomChange={(zoom) => void updateSettings({ zoom })}
+          onToggleTypewriter={() =>
+            void updateSettings({ typewriterMode: !activeBook.settings.typewriterMode })
+          }
+        />
+      </div>
+
+      {/* Classic Paper Floating Bottom Pill Dock (mobile only) */}
+      {!focusMode && (
+        <MobileClassicDock editor={editor} onOpenExport={() => setExportOpen(true)} />
+      )}
 
       <FindReplaceModal
         open={searchOpen}

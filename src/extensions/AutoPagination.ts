@@ -255,12 +255,7 @@ export function createAutoPaginationExtension(
                     if (b.isManual) {
                       const label = document.createElement('span');
                       label.className = 'qp-page-break-badge';
-                      label.textContent = `Manual Page Break  •  Page ${b.nextPage}`;
-                      gap.appendChild(label);
-                    } else if (opts.isMobile) {
-                      const label = document.createElement('span');
-                      label.className = 'qp-page-break-badge';
-                      label.textContent = `Page ${b.nextPage}`;
+                      label.textContent = `Page Break  •  Page ${b.nextPage}`;
                       gap.appendChild(label);
                     }
                     wrap.appendChild(gap);
@@ -268,9 +263,9 @@ export function createAutoPaginationExtension(
                     // 3) Top margin + real alternating running header of the new page
                     const nextTop = document.createElement('div');
                     nextTop.className = 'qp-page-break-next-top';
-                    nextTop.style.height = `${Math.max(40, Math.round(opts.marginTopPx))}px`;
+                    nextTop.style.height = `${Math.max(36, Math.round(opts.marginTopPx))}px`;
 
-                    if (opts.showRunningHeaders && !opts.isMobile) {
+                    if (opts.showRunningHeaders) {
                       const header = document.createElement('div');
                       header.className = 'qp-live-running-header';
                       // Alternating: even (left) pages show Book Title, odd (right) pages show Chapter Title

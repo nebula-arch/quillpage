@@ -461,10 +461,14 @@ export const EditorCanvas: React.FC<EditorCanvasProps> = ({
     (isMobile ? Math.max(16, Math.min(20, settings.fontSize)) : settings.fontSize) *
       (settings.zoom / 100)
   );
-  const padLeft = isMobile ? 22 : geometry.marginLeftPx;
-  const padRight = isMobile ? 22 : geometry.marginRightPx;
-  const padTop = isMobile ? 28 : geometry.marginTopPx;
-  const padBottom = isMobile ? 40 : geometry.marginBottomPx;
+  const padLeft = isMobile ? 20 : geometry.marginLeftPx;
+  const padRight = isMobile ? 20 : geometry.marginRightPx;
+  const padTop = isMobile ? 24 : geometry.marginTopPx;
+  const padBottom = isMobile ? 38 : geometry.marginBottomPx;
+  // On mobile, size each live book sheet cleanly so almost one full page fits on screen with Page N+1 peeking below!
+  const mobileUsableH =
+    typeof window !== 'undefined' ? Math.max(420, Math.min(540, Math.round(window.innerHeight * 0.62))) : 490;
+  const usableHeightPx = isMobile ? mobileUsableH : geometry.usableHeightPx;
 
   const handleEditorReady = useMemo(
     () => (ed: Editor | null) => {
@@ -587,12 +591,12 @@ export const EditorCanvas: React.FC<EditorCanvasProps> = ({
   return (
     <div
       ref={scrollRef}
-      className="flex-1 overflow-y-auto overflow-x-hidden md:overflow-x-auto px-0 md:px-8 py-0 md:py-8 block"
-      style={{ background: isMobile ? 'var(--qp-paper)' : 'var(--qp-canvas)' }}
+      className="flex-1 overflow-y-auto overflow-x-hidden md:overflow-x-auto px-2.5 md:px-8 pt-1 md:py-8 block"
+      style={{ background: 'var(--qp-canvas)' }}
     >
       <div
-        className={`w-full md:w-fit mx-auto flex flex-col items-center gap-0 md:gap-8 ${focusMode ? 'md:mt-2' : ''}`}
-        style={{ paddingBottom: settings.typewriterMode ? '45vh' : isMobile ? '96px' : '120px' }}
+        className={`w-full md:w-fit mx-auto flex flex-col items-center gap-3 md:gap-8 ${focusMode ? 'md:mt-2' : ''}`}
+        style={{ paddingBottom: settings.typewriterMode ? '45vh' : isMobile ? '104px' : '120px' }}
       >
         {sortedChapters.map((ch, idx) => {
           const isActive = ch.id === activeChapter.id;
@@ -604,11 +608,9 @@ export const EditorCanvas: React.FC<EditorCanvasProps> = ({
             <React.Fragment key={ch.id}>
               {idx > 0 && (
                 <div
-                  className="w-full shrink-0 flex items-center justify-center gap-3 py-3 md:py-0 px-4 md:px-0 select-none"
+                  className="w-full shrink-0 flex items-center justify-center gap-3 py-1.5 md:py-0 px-2 md:px-0 select-none"
                   style={{
-                    background: isMobile ? 'var(--qp-canvas)' : 'transparent',
-                    borderTop: isMobile ? '1px solid var(--qp-border)' : 'none',
-                    borderBottom: isMobile ? '1px solid var(--qp-border)' : 'none',
+                    background: 'transparent',
                     width: isMobile ? '100%' : `${geometry.pageWidthPx}px`,
                     maxWidth: '100%',
                   }}
@@ -640,7 +642,7 @@ export const EditorCanvas: React.FC<EditorCanvasProps> = ({
                   isMobile={isMobile}
                   pageWidthPx={geometry.pageWidthPx}
                   pageHeightPx={geometry.pageHeightPx}
-                  usableHeightPx={geometry.usableHeightPx}
+                  usableHeightPx={usableHeightPx}
                   padTop={padTop}
                   padBottom={padBottom}
                   padLeft={padLeft}
